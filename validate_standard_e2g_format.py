@@ -21,7 +21,7 @@ DTYPES = {
     'GeneSymbol': 'string',
     'GeneEnsemblID': 'string',
     'GeneTSS': 'Int64',
-    'SampleSummaryShort': 'string',
+    'CellAnnotation': 'string',
     'Score': 'float'          # Float is inherently nullable (uses np.nan)
 }
 REQUIRED_COLS = list(DTYPES.keys())
@@ -38,7 +38,7 @@ ALLOWED_ELEMENT_CLASSES = {'promoter', 'genic', 'intergenic'}
 # Metadata Check
 REQUIRED_META_KEYS = {
     "Source", "Version", "GenomeReference", "URL", "Assays",
-    "SampleAgnostic", "SampleTermName", "SampleTermID", "SampleSummaryShort", "ScoreType"
+    "SampleAgnostic", "SampleTermName", "SampleTermID", "CellAnnotation", "ScoreType"
 }
 OPTIONAL_META_KEYS = {"ScoreThreshold", "Metadata"}
 
@@ -56,7 +56,7 @@ META_DESCRIPTIONS: Dict[str, str] = {
     "SampleAgnostic": "boolean value 'True' if prediction is applicable to all biosamples, 'False' if not",
     "SampleTermName": "biosample/cell type name (required if not SampleAgnostic)",
     "SampleTermID": "UBERON, CL for cellType or biosample; not needed if SampleAgnostic (https://www.ebi.ac.uk/efo/)",
-    "SampleSummaryShort": "brief description of the sample, including treatments",
+    "CellAnnotation": "brief description of the sample, including treatments",
     "ScoreType": "one of [positive_score, negative_score, p_value, adj_p_value, divergent, boolean]",
     "ScoreThreshold": "(thresholded predictions only) - cutoff or threholding strategy used to select predictions)",
     "Metadata": "IGVF data portal accession ID for full metadata",
@@ -103,7 +103,7 @@ def _validate_coordinate_columns(chunk: pd.DataFrame, start_row: int, reported: 
 def _validate_non_empty_strings(chunk: pd.DataFrame, start_row: int, reported: Set[str]) -> Tuple[List[str], List[str]]:
     """Validates that certain string columns are not empty."""
     errors = []
-    for col in ['ElementName', 'GeneSymbol', 'SampleSummaryShort']:
+    for col in ['ElementName', 'GeneSymbol', 'CellAnnotation']:
         if col not in chunk.columns or col in reported: continue
         
         invalid = chunk[chunk[col].isnull() | (chunk[col].str.strip().str.len() == 0)]
